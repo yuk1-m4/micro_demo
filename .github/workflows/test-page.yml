@@ -1,0 +1,74 @@
+# fx を WebAssembly にビルドし、テストページを GitHub Pages に公開する（ADR 0008）。
+# PR ではビルドとテストだけ行い、main に入ったときだけ公開する。
+name: test-page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - testpage/**
+      - .github/workflows/test-page.yml
+  pull_request:
+    paths:
+      - backend/**
+      - testpage/**
+      - .github/workflows/test-page.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-page-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.mod
+
+      - name: テストする
+        run: go test ./...
+
+      - name: WebAssembly にビルドする
+        env:
+          GOOS: js
+          GOARCH: wasm
+        run: |
+          go vet ./cmd/wasm
+          go build -trimpath -ldflags='-s -w' -o fx.wasm ./cmd/wasm
+
+      - name: 公開するファイルをまとめる
+        run: |
+          mkdir -p ../_site
+          cp ../testpage/* ../_site/
+          cp fx.wasm ../_site/
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../_site/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
