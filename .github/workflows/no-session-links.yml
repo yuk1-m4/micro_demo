@@ -1,4 +1,5 @@
 # PR のコミットメッセージと説明文に、Claude へのリンクがないか検査する（ADR 0007）。
+# 説明文に自動で付いた Claude の署名は、検査の前に削る（ADR 0009）。
 name: no-session-links
 
 on:
@@ -7,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write # 説明文から自動の署名を削るため
 
 jobs:
   check:
@@ -30,12 +32,28 @@ jobs:
             exit 1
           fi
 
+      - name: 説明文から自動で付いた Claude の署名を削る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # イベントの本文は古いことがあるので、いまの本文を取り直す
+          gh api "repos/$REPO/pulls/$NUMBER" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+          python3 .github/scripts/strip-claude-footer.py < "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/cleaned.md"
+          if ! cmp -s "$RUNNER_TEMP/body.md" "$RUNNER_TEMP/cleaned.md"; then
+            jq -n --rawfile b "$RUNNER_TEMP/cleaned.md" '{body: $b}' |
+              gh api -X PATCH "repos/$REPO/pulls/$NUMBER" --input - > /dev/null
+            echo "自動で付いた署名を説明文から削りました"
+          fi
+
       - name: PR のタイトルと説明文を検査する
         env:
           TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
         run: |
-          if printf '%s\n%s\n' "$TITLE" "$BODY" | grep -qE 'claude\.ai/|claude\.com/|Claude-Session:'; then
+          # 署名を削ったあとの説明文を検査する
+          if printf '%s\n' "$TITLE" | cat - "$RUNNER_TEMP/cleaned.md" |
+            grep -qE 'claude\.ai/|claude\.com/|Claude-Session:'; then
             echo "::error::PR のタイトルか説明文に Claude へのリンクがあります"
             exit 1
           fi

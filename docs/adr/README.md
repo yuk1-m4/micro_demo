@@ -16,3 +16,4 @@
 | [0006](0006-consumption-tax-out-of-scope.md) | 消費税は税込経理で記帳し、税額の計算と端数処理は扱わない | 採用 |
 | [0007](0007-no-session-links-in-public-repo.md) | Claude へのリンクを公開しない | 採用 |
 | [0008](0008-wasm-test-page-on-github-pages.md) | Lambda に置く前の動作確認は、fx を WebAssembly にして GitHub Pages で行う | 採用（暫定） |
+| [0009](0009-strip-auto-footer-with-actions.md) | 自動で付く Claude の署名は GitHub Actions で削る | 採用 |
