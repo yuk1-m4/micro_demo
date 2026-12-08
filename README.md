@@ -7,6 +7,7 @@
 - LinearでIssue管理。整理してGithubへ転送
   - クラウド開発環境からは claude.ai のコネクタで Linear を読む（ローカルの MCP 設定は引き継がれない）
 - 設計上の決定は [docs/adr](docs/adr/) に残す
+- fx の動作確認用テストページ：https://yuk1-m4.github.io/micro_demo/ （`main` にマージすると自動で更新。[ADR 0008](docs/adr/0008-wasm-test-page-on-github-pages.md)）
 - パブリックリポジトリなので、Claude へのリンクは載せない（[ADR 0007](docs/adr/0007-no-session-links-in-public-repo.md)）。ローカルでは一度だけ `git config core.hooksPath .githooks` を実行する
 - Claude Code, Codexのクラウド開発をメインで使う
 - できる限りややこしい動線を使わず、シンプルな開発ワークフローを目指す。オッカムの髭剃り
@@ -25,7 +26,7 @@
 |---|---|
 | `backend/` | Go の API サーバー（`:8080`、`GET /api/health`） |
 | `frontend/` | React + Vite（`:5173`、`/api` を backend へプロキシ） |
-| `testpage/` | fx を WebAssembly で動かす動作確認用ページ。GitHub Actions でビルドして GitHub Pages に公開する（[ADR 0008](docs/adr/0008-wasm-test-page-on-github-pages.md)） |
+| `testpage/` | fx を WebAssembly で動かす動作確認用ページ。GitHub Actions でビルドして [GitHub Pages](https://yuk1-m4.github.io/micro_demo/) に公開する（[ADR 0008](docs/adr/0008-wasm-test-page-on-github-pages.md)） |
 
 ```bash
 docker compose up --build                         # 起動
