@@ -25,6 +25,7 @@
 |---|---|
 | `backend/` | Go の API サーバー（`:8080`、`GET /api/health`） |
 | `frontend/` | React + Vite（`:5173`、`/api` を backend へプロキシ） |
+| `testpage/` | fx を WebAssembly で動かす動作確認用ページ。GitHub Actions でビルドして GitHub Pages に公開する（[ADR 0008](docs/adr/0008-wasm-test-page-on-github-pages.md)） |
 
 ```bash
 docker compose up --build                         # 起動

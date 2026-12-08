@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>fx テストページ</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .note { background: #fff4d6; border: 1px solid #e6c766; padding: .5rem .75rem; border-radius: 4px; }
+    fieldset { margin: 1.25rem 0; border: 1px solid #ccc; border-radius: 4px; }
+    label { display: inline-block; margin: .25rem 1rem .25rem 0; }
+    input { width: 8rem; }
+    pre { background: #f4f4f4; padding: .5rem; white-space: pre-wrap; min-height: 1.5em; }
+    pre.error { background: #fde8e8; color: #a00; }
+    #status.ready { color: #070; }
+  </style>
+</head>
+<body>
+  <h1>fx テストページ</h1>
+  <p class="note">動作確認用の簡易ページです。Go の為替換算（<code>backend/internal/fx</code>）を WebAssembly にして、ブラウザの中で動かしています。サーバーは使いません。</p>
+  <p>状態：<span id="status">読み込み中…</span></p>
+  <p>金額は最小単位の整数で入力します（USD・EUR はセント。100.00 USD なら <code>10000</code>）。結果は円です。</p>
+
+  <form data-op="convert">
+    <fieldset>
+      <legend>換算（convert）</legend>
+      <label>通貨 <select name="currency"><option>USD</option><option>EUR</option></select></label>
+      <label>金額 <input name="amount" value="12345"></label>
+      <label>レート <input name="rate" value="150.255"></label>
+      <label>丸め <select name="rounding"></select></label>
+      <button disabled>実行</button>
+      <pre></pre>
+    </fieldset>
+  </form>
+
+  <form data-op="settle">
+    <fieldset>
+      <legend>決済（settle）：取引時に記帳し、決済時レートとの差を差損益にする</legend>
+      <label>通貨 <select name="currency"><option>USD</option><option>EUR</option></select></label>
+      <label>金額 <input name="amount" value="10000"></label>
+      <label>取引時レート <input name="bookRate" value="150"></label>
+      <label>決済時レート <input name="settleRate" value="155"></label>
+      <label>区分 <select name="side"></select></label>
+      <label>丸め <select name="rounding"></select></label>
+      <button disabled>実行</button>
+      <pre></pre>
+    </fieldset>
+  </form>
+
+  <form data-op="revalue">
+    <fieldset>
+      <legend>期末評価（revalue）：外貨残高を期末レートで換算し直す</legend>
+      <label>通貨 <select name="currency"><option>EUR</option><option>USD</option></select></label>
+      <label>外貨残高 <input name="amount" value="10000"></label>
+      <label>帳簿の円換算額 <input name="bookedBase" value="16000"></label>
+      <label>期末レート <input name="closingRate" value="158"></label>
+      <label>区分 <select name="side"></select></label>
+      <label>丸め <select name="rounding"></select></label>
+      <button disabled>実行</button>
+      <pre></pre>
+    </fieldset>
+  </form>
+
+  <script src="wasm_exec.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
